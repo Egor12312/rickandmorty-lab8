@@ -4,11 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.rickandmorty.RickAndMortyApplication
 import com.example.rickandmorty.data.CharactersRepository
 import com.example.rickandmorty.model.Character
 import kotlinx.coroutines.CancellationException
@@ -110,17 +106,5 @@ class CharactersViewModel(
             uiState = state.copy(loadMoreFailed = false)
         }
         loadNextPage()
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
-                        as RickAndMortyApplication
-                CharactersViewModel(
-                    charactersRepository = application.container.charactersRepository
-                )
-            }
-        }
     }
 }

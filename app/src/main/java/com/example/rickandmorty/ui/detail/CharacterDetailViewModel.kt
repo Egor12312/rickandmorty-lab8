@@ -4,11 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.rickandmorty.RickAndMortyApplication
 import com.example.rickandmorty.data.CharactersRepository
 import com.example.rickandmorty.model.Character
 import com.example.rickandmorty.model.Episode
@@ -61,20 +57,6 @@ class CharacterDetailViewModel(
                 uiState = CharacterDetailUiState.Error
             } catch (e: SerializationException) {
                 uiState = CharacterDetailUiState.Error
-            }
-        }
-    }
-
-    companion object {
-        /** Фабрика: создаёт ViewModel с переданным id персонажа */
-        fun Factory(characterId: Int): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
-                        as RickAndMortyApplication
-                CharacterDetailViewModel(
-                    characterId = characterId,
-                    charactersRepository = application.container.charactersRepository
-                )
             }
         }
     }

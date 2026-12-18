@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.rickandmorty.data.CharactersRepository
 import com.example.rickandmorty.ui.characters.CharactersScreen
 import com.example.rickandmorty.ui.characters.CharactersViewModel
 import com.example.rickandmorty.ui.detail.CharacterDetailScreen
@@ -22,13 +23,14 @@ import com.example.rickandmorty.ui.theme.RickAndMortyTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val repository = (application as RickAndMortyApplication).container.charactersRepository
         setContent {
             RickAndMortyTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    RickAndMortyApp()
+                    RickAndMortyApp(repository)
                 }
             }
         }
@@ -42,12 +44,11 @@ class MainActivity : ComponentActivity() {
  * иначе — экран «Персонаж» с этим id.
  */
 @Composable
-fun RickAndMortyApp() {
+fun RickAndMortyApp(repository: CharactersRepository) {
     var selectedCharacterId by rememberSaveable { mutableStateOf(-1) }
 
     if (selectedCharacterId == -1) {
-        val charactersViewModel: CharactersViewModel =
-            viewModel(factory = CharactersViewModel.Factory)
+        val charactersViewModel = viewModel { CharactersViewModel(repository) }
         CharactersScreen(
             uiState = charactersViewModel.uiState,
             onLoadMore = charactersViewModel::loadNextPage,
@@ -58,10 +59,9 @@ fun RickAndMortyApp() {
     } else {
         val characterId = selectedCharacterId
         // Ключ с id персонажа: для каждого персонажа — своя ViewModel
-        val detailViewModel: CharacterDetailViewModel = viewModel(
-            key = "character_detail_$characterId",
-            factory = CharacterDetailViewModel.Factory(characterId)
-        )
+        val detailViewModel = viewModel(key = "character_detail_$characterId") {
+            CharacterDetailViewModel(characterId, repository)
+        }
         CharacterDetailScreen(
             uiState = detailViewModel.uiState,
             onRetry = detailViewModel::loadCharacter,
